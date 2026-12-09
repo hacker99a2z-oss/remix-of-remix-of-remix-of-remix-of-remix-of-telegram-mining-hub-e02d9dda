@@ -11,6 +11,7 @@ import { stepMiner } from '@/game/sim/miner';
 import { stepKeeper } from '@/game/sim/keeper';
 import type { MiningRuntime } from '@/game/sim/mining-runtime';
 import { spotAt, type SpotId } from '@/game/sim/spots';
+import { plans, wantsMining, wantsWater } from '@/game/plans';
 
 type Props = {
   input: RefObject<MoveInput>;
@@ -102,10 +103,11 @@ function Hero({ input, follow, wrapper, runtime, onMiningChange, onWaterChange, 
       setWater: onWaterChange,
       sim: seconds => {
         for (let t = 0; t < Math.min(seconds, 120); t += 1 / 60) {
-          const pushed = stepMiner(runtime.current.miner, state, runtime.current.on, 1 / 60);
+          const pushed = stepMiner(runtime.current.miner, wantsMining(plans.state), runtime.current.on, 1 / 60);
           if (pushed !== null) onMiningChange(pushed);
-          const pumped = stepKeeper(runtime.current.keeper, state, runtime.current.waterOn, 1 / 60);
+          const pumped = stepKeeper(runtime.current.keeper, wantsWater(plans.state), runtime.current.waterOn, 1 / 60);
           if (pumped !== null) onWaterChange(pumped);
+          plans.tick(1000 / 60, runtime.current.on, runtime.current.waterOn);
         }
       },
     };
@@ -119,10 +121,11 @@ function Hero({ input, follow, wrapper, runtime, onMiningChange, onWaterChange, 
     if (disabled) keys.clear();
     const keyboard = keyboardInput(keys);
     stepPlayer(state, { x: input.current.x + keyboard.x, y: input.current.y + keyboard.y }, delta);
-    const pushed = stepMiner(runtime.current.miner, state, runtime.current.on, delta);
+    // Workers no longer react to the player walking up: only a bought plan sends them to the handle.
+    const pushed = stepMiner(runtime.current.miner, wantsMining(plans.state), runtime.current.on, delta);
     if (pushed !== null) onMiningChange(pushed);
     runtime.current.drawLever?.();
-    const pumped = stepKeeper(runtime.current.keeper, state, runtime.current.waterOn, delta);
+    const pumped = stepKeeper(runtime.current.keeper, wantsWater(plans.state), runtime.current.waterOn, delta);
     if (pumped !== null) onWaterChange(pumped);
     runtime.current.drawWaterLever?.();
     const standing = spotAt(state.x, state.y);

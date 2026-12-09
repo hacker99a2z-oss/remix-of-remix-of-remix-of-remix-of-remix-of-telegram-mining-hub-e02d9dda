@@ -63,8 +63,11 @@ export function PlayerAccount() {
   useEffect(() => {
     if (!signedIn) return;
     const send = () => {
-      const milli = takePendingNeno();
-      if (milli <= 0) return;
+      const all = takePendingNeno();
+      if (all <= 0) return;
+      // The record accepts at most 1000 per write; the rest waits for the next one.
+      const milli = Math.min(all, 1000);
+      returnPendingNeno(all - milli);
       void credit({ data: { milli } }).catch(() => returnPendingNeno(milli));
     };
     const id = setInterval(send, SAVE_EVERY_MS);

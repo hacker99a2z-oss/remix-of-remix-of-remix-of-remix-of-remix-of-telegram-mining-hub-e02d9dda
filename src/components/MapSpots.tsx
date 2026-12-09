@@ -1,12 +1,64 @@
 import { SPOTS, SPOT_RX, SPOT_RY, type SpotId } from "@/game/sim/spots";
-
-// Placeholder headings until the owner says what each popup holds.
-const TITLE: Record<SpotId, string> = { mining: "Mining", water: "Water", entry: "Entry" };
+import { BOOST_PLAN, formatClock, MINING_PLANS, plans, usePlans, type PlanState } from "@/game/plans";
+import nenoLogo from "@/assets/neno_logo.png.asset.json";
 
 const W = SPOT_RX * 2 + 28, H = SPOT_RY * 2 + 20;
+// The mining ring sits under the top of the map, where no card fits above the head, so its card opens beside it,
+// clear of the lever. The others open above, nudged sideways (screen px) to stay on screen.
+const BESIDE: Partial<Record<SpotId, { dx: number; dy: number }>> = { mining: { dx: 112, dy: -40 } };
+const SHIFT: Record<SpotId, number> = { mining: 0, water: 40, entry: 0 };
 
-/** Green ground rings on the road, and a small popup above the one the character stands on. */
+const duration = (minutes: number) => (minutes % 60 === 0 ? `${minutes / 60} hour` : `${minutes} min`);
+
+function Coins({ amount }: { amount: number }) {
+  return <span className="plan-price"><span className="plan-coin" aria-hidden />{amount} coins</span>;
+}
+
+function MiningPlans({ state }: { state: PlanState }) {
+  return (
+    <>
+      <p className="plan-title">Choose Which plan you want</p>
+      {MINING_PLANS.map((p, i) => {
+        const mine = state.mining?.plan === i;
+        return (
+          <div key={p.tokens} className="plan-row" data-testid={`mining-plan-${p.tokens}`}>
+            <span className="plan-tokens">{p.tokens}<img src={nenoLogo.url} alt="Neno" /></span>
+            <span className="plan-time">{duration(p.minutes)}</span>
+            <Coins amount={p.coins} />
+            <button type="button" className="plan-buy" disabled={!!state.mining || state.coins < p.coins} onClick={() => plans.buyMining(i)}>
+              {mine && state.mining ? formatClock(state.mining.remainingMs) : "Buy"}
+            </button>
+          </div>
+        );
+      })}
+    </>
+  );
+}
+
+function WaterBoost({ state }: { state: PlanState }) {
+  const b = state.boost;
+  const ready = !!b && b.remainingMs > 0;
+  return (
+    <>
+      <p className="plan-title">Boost your mining</p>
+      <div className="plan-row" data-testid="water-plan">
+        <span className="plan-time">{duration(BOOST_PLAN.minutes)}</span>
+        <Coins amount={BOOST_PLAN.coins} />
+        <button type="button" className="plan-buy" disabled={!!b || state.coins < BOOST_PLAN.coins} onClick={() => plans.buyBoost()}>
+          {b ? formatClock(b.remainingMs) : "Buy"}
+        </button>
+      </div>
+      <div className="plan-actions">
+        <button type="button" className="plan-buy plan-start" disabled={!ready || b.running} onClick={() => plans.setBoostRunning(true)}>Start</button>
+        <button type="button" className="plan-buy plan-stop" disabled={!ready || !b.running} onClick={() => plans.setBoostRunning(false)}>Stop</button>
+      </div>
+    </>
+  );
+}
+
+/** Green ground rings on the road, and the popup above the one the character stands on. */
 export function MapSpots({ active }: { active: SpotId | null }) {
+  const state = usePlans();
   return (
     <>
       {SPOTS.map((s) => (
@@ -22,9 +74,11 @@ export function MapSpots({ active }: { active: SpotId | null }) {
         </div>
       ))}
       {SPOTS.filter((s) => s.id === active).map((s) => (
-        <div key={s.id} role="status" data-testid="map-spot-popup" className="map-spot-popup pointer-events-none absolute"
-          style={{ left: s.x, top: s.y - 118 }}>
-          <div className="map-spot-popup-card">{TITLE[s.id]}</div>
+        <div key={s.id} data-testid="map-spot-popup" data-map-control className="map-spot-popup absolute" data-side={BESIDE[s.id] ? "right" : "top"}
+          style={{ left: s.x + (BESIDE[s.id]?.dx ?? 0), top: s.y + (BESIDE[s.id]?.dy ?? -96), "--shift": `${SHIFT[s.id]}px` } as React.CSSProperties}>
+          <div className="map-spot-popup-card">
+            {s.id === "mining" ? <MiningPlans state={state} /> : s.id === "water" ? <WaterBoost state={state} /> : "Entry"}
+          </div>
         </div>
       ))}
     </>

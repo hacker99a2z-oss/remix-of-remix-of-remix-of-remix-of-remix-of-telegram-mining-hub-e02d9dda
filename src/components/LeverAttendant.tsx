@@ -1,4 +1,4 @@
-import { Suspense, useLayoutEffect, useMemo, useRef, type RefObject } from 'react';
+import { Suspense, useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Environment, Lightformer, useAnimations, useGLTF } from '@react-three/drei';
 import { Bone, Box3, Group, Mesh, MeshStandardMaterial, Quaternion, Vector3, type AnimationAction } from 'three';
@@ -160,7 +160,8 @@ function AttendantModel({ runtime, wrapper, spec }: ModelProps) {
   return <group ref={root}><primitive object={model} /></group>;
 }
 
-export function LeverAttendant({ runtime, spec }: Props) {
+/** `badge` rides above the character's head, inside the same moving box. */
+export function LeverAttendant({ runtime, spec, badge }: Props & { badge?: ReactNode }) {
   const wrapper = useRef<HTMLDivElement>(null);
   const half = SIZE / 2 / PPU;
   return <div ref={wrapper} className="player-character" aria-label={spec.label} data-testid={spec.testId}
@@ -174,5 +175,6 @@ export function LeverAttendant({ runtime, spec }: Props) {
       <mesh rotation-x={-Math.PI / 2} position={[0, -.01, 0]} receiveShadow><planeGeometry args={[3, 3]} /><shadowMaterial transparent opacity={.28} /></mesh>
       <Suspense fallback={null}><AttendantModel runtime={runtime} wrapper={wrapper} spec={spec} /></Suspense>
     </Canvas>
+    {badge}
   </div>;
 }

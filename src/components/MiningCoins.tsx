@@ -1,23 +1,19 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import nLogo from "@/assets/neno_logo.png.asset.json";
-import { addNeno, MINE_STEP_MILLI } from "@/game/neno-balance";
+import { usePlans } from "@/game/plans";
 
 // Tokens rise from inside the chimney smoke and disappear with it at the top.
 const HOLE = { x: 430, y: 216 };
-const EVERY_MS = 1200;
 
-export function MiningCoins({ on }: { on: boolean }) {
+/** One +0.01 floats up each time the bought plan gives one; the plan itself credits the balance. */
+export function MiningCoins() {
+  const popped = usePlans().mining?.popped ?? 0;
+  const seen = useRef(popped);
   const [pops, setPops] = useState<number[]>([]);
   useEffect(() => {
-    if (!on) return;
-    let n = 0;
-    const id = setInterval(() => {
-      const key = Date.now() + n++;
-      addNeno(MINE_STEP_MILLI);
-      setPops((p) => [...p.slice(-4), key]);
-    }, EVERY_MS);
-    return () => clearInterval(id);
-  }, [on]);
+    if (popped > seen.current) setPops((p) => [...p.slice(-4), popped]);
+    seen.current = popped;
+  }, [popped]);
   return (
     <div className="pointer-events-none absolute z-40" style={{ left: HOLE.x, top: HOLE.y }}>
       {pops.map((k) => (

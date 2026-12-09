@@ -37,3 +37,6 @@
 - [x] Move the crate to the clearing's far-left corner, fully inside the pen with the fence left unbroken.
 - [x] Two-post "Come here" board on the marked grass spot below the crate.
 - [x] Sign: short posts, taller board, left post forward and right post back, lettering fitted inside the board.
+- [x] Mining spot sells three plans and the water spot a boost; workers switch machines only for a bought plan, with timers above them.
+- [ ] Save crate coins and bought plans to the player's record instead of this device — waits on the owner saying how crate coins are earned.
+- [ ] Decide what the water boost changes in mining (it only runs the pump and its timer for now) — waits on the owner.

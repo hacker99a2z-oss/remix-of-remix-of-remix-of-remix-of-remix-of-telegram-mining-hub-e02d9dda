@@ -29,6 +29,7 @@ import { createMiningRuntime } from '@/game/sim/mining-runtime';
 import { TransformWrapper, TransformComponent, type ReactZoomPanPinchRef } from 'react-zoom-pan-pinch';
 import { Button } from '@/components/ui/button';
 import { browseMapScale, centerMapOn, followMapPlayer } from '@/game/map-view';
+import { loadPlans, plans } from '@/game/plans';
 
 // Map world size in px; the map is shown at one fixed scale, a little larger than the screen.
 const WORLD_WIDTH = 1882;
@@ -65,6 +66,18 @@ export function GameMap() {
   const [spot, setSpot] = useState<SpotId | null>(null);
   const [waterOn, setWaterOn] = useState(false);
   const changeWater = useCallback((on: boolean) => { runtime.current.waterOn = on; setWaterOn(on); }, []);
+
+  // Bought plans run on the wall clock, so time spent on another tab or page still counts.
+  useEffect(() => {
+    loadPlans();
+    let last = Date.now();
+    const id = setInterval(() => {
+      const now = Date.now();
+      plans.tick(now - last, runtime.current.on, runtime.current.waterOn);
+      last = now;
+    }, 250);
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const view = viewRef.current;
@@ -131,7 +144,8 @@ export function GameMap() {
       <div
         data-testid="map-world"
         className="relative shrink-0"
-        style={{ width: WORLD_WIDTH, height: WORLD_HEIGHT }}
+        // --map-inv undoes the map's scale for small labels that must stay readable at any screen size.
+        style={{ width: WORLD_WIDTH, height: WORLD_HEIGHT, '--map-inv': 1 / browse } as React.CSSProperties}
         onMouseDownCapture={event => {
           if (event.target instanceof Element && event.target.closest('button, [data-map-control]')) event.stopPropagation();
         }}
@@ -156,7 +170,7 @@ export function GameMap() {
         <RaceStart />
         <F1Car input={carInput} active={drivingRef} follow={followRef} carRef={carRef} />
         <MachineDrumLever on={miningOn} onChange={changeMining} miner={runtime} />
-        <MiningCoins on={miningOn} />
+        <MiningCoins />
         <WaterPumpControl on={waterOn} onChange={changeWater} runtime={runtime} />
         <PlayerCharacter disabled={driving} input={driving ? idleInput : playerInput} follow={followRef} runtime={runtime} onMiningChange={changeMining} onWaterChange={changeWater} onSpotChange={setSpot} />
         <MiningAttendant runtime={runtime} />

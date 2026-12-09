@@ -11,7 +11,6 @@ export const KEEPER_STAND = { x: 600, y: 590 };
 export const KEEPER_FACING = Math.PI * .7;
 export const KEEPER_STEP_DEPTH = 20;
 export const KEEPER_STEP_LIFT = 7;
-export const KEEPER_TRIGGER_RADIUS = 52;
 export const KEEPER_STEP_SECONDS = .5;
 export const KEEPER_REACH_SECONDS = .7;
 export const KEEPER_PUSH_SECONDS = 1;
@@ -19,7 +18,7 @@ export const KEEPER_PUSH_SECONDS = 1;
 export const WATER_KNOB = { x: 617, offY: 556, travel: 26 };
 
 export function createKeeper(): KeeperState {
-  return { ...KEEPER_HOME, yaw: 0, phase: 'waiting', elapsed: 0, distance: 0, reach: 0, lever: 0, armed: true, target: 'on', lift: 0 };
+  return { ...KEEPER_HOME, yaw: 0, phase: 'waiting', elapsed: 0, distance: 0, reach: 0, lever: 0, target: 'on', lift: 0 };
 }
 
 /** Map-space centre of the red knob for lever progress 0 (OFF, down) to 1 (ON, up). */
@@ -28,20 +27,19 @@ export function waterKnob(progress: number) {
 }
 
 /**
+ * `want` is the state the pump should be in (the boost is started or not).
  * Returns the new water state exactly when the keeper finishes moving the
  * handle (true = ON, false = OFF), otherwise null.
  */
-export function stepKeeper(s: KeeperState, player: { x: number; y: number }, on: boolean, delta: number): boolean | null {
+export function stepKeeper(s: KeeperState, want: boolean, on: boolean, delta: number): boolean | null {
   const dt = Math.min(.05, Math.max(0, delta));
-  const nearby = Math.hypot(player.x - KEEPER_HOME.x, player.y - KEEPER_HOME.y) <= KEEPER_TRIGGER_RADIUS;
-  if (!nearby) s.armed = true;
   s.elapsed += dt;
   switch (s.phase) {
     case 'waiting':
       // Stands looking straight out from the machine.
       face(s, 0, dt);
-      if (nearby && s.armed) {
-        s.armed = false; s.target = on ? 'off' : 'on'; s.lever = on ? 1 : 0;
+      if (want !== on) {
+        s.target = want ? 'on' : 'off'; s.lever = on ? 1 : 0;
         transition(s, 'walking');
       }
       break;

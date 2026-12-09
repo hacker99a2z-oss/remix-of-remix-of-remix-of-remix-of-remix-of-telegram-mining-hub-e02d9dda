@@ -3,8 +3,8 @@ import rows from './road-mask.json';
 import clearingRows from './clearing-mask.json';
 import { isOnRoad, moveOnRoad } from './road';
 import { createPlayer, stepPlayer } from './player';
-import { MINER_HOME, MINER_TRIGGER_RADIUS } from './miner';
-import { KEEPER_HOME, KEEPER_TRIGGER_RADIUS } from './keeper';
+import { MINER_HOME } from './miner';
+import { KEEPER_HOME } from './keeper';
 
 describe('map dirt-road boundaries', () => {
   it('allows entering and leaving the fenced clearing through the road-side gap', () => {
@@ -70,14 +70,14 @@ describe('map dirt-road boundaries', () => {
     for (let i = 0; i < 300; i++) stepPlayer(player, { x: 0, y: -1 }, .05);
     expect(player.y).toBeCloseTo(540.501, 3);
     expect(isOnRoad(260, 540)).toBe(false);
-    expect(Math.hypot(player.x - MINER_HOME.x, player.y - MINER_HOME.y)).toBeLessThan(MINER_TRIGGER_RADIUS);
+    expect(Math.hypot(player.x - MINER_HOME.x, player.y - MINER_HOME.y)).toBeLessThan(52);
   });
   it('stops the water branch at the keeper, not behind him toward the pump', () => {
     const player = { ...createPlayer(), x: 664, y: 670 };
     for (let i = 0; i < 300; i++) stepPlayer(player, { x: 0, y: -1 }, .05);
     expect(player.y).toBeCloseTo(647.501, 3);
     expect(isOnRoad(664, 647)).toBe(false);
-    expect(Math.hypot(player.x - KEEPER_HOME.x, player.y - KEEPER_HOME.y)).toBeLessThan(KEEPER_TRIGGER_RADIUS);
+    expect(Math.hypot(player.x - KEEPER_HOME.x, player.y - KEEPER_HOME.y)).toBeLessThan(52);
   });
   it('stops the east branch at the Entry sign, not past it', () => {
     const player = { ...createPlayer(), x: 700, y: 1380 };

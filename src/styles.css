@@ -415,6 +415,8 @@
   --spot-glow: oklch(.88 .22 140 / .55);
   --spot-popup-bg: oklch(.24 .05 150 / .94);
   --spot-popup-ink: oklch(.98 .03 120);
+  --plan-gold: oklch(.86 .16 90);
+  --plan-stop: oklch(.6 .2 25);
 }
 .map-spot { z-index: 1; }
 .map-spot ellipse { transform-box: fill-box; transform-origin: center; }
@@ -427,8 +429,26 @@
 .map-spot[data-active="true"] .map-spot-ring { stroke-width: 4.5; }
 @keyframes spot-pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.55); opacity: 0; } }
 @keyframes spot-breathe { from { opacity: .25; } to { opacity: .6; } }
-.map-spot-popup { z-index: 3000; transform: translate(-50%, -100%); }
+.map-spot-popup { z-index: 3000; transform-origin: 50% 100%; transform: translate(-50%, -100%) scale(var(--map-inv, 1)) translateX(var(--shift, 0px)); }
 .map-spot-popup-card { position: relative; min-width: 96px; padding: 8px 14px; border-radius: 12px; border: 2px solid var(--spot-green); background: var(--spot-popup-bg); color: var(--spot-popup-ink); font-size: 14px; font-weight: 800; text-align: center; white-space: nowrap; box-shadow: 0 6px 14px var(--worker-shadow), 0 0 10px var(--spot-glow); transform-origin: 50% 100%; animation: spot-popup-in .22s cubic-bezier(.2, 1.4, .4, 1) both; }
-.map-spot-popup-card::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 12px; height: 12px; margin-left: -6px; background: var(--spot-popup-bg); border-right: 2px solid var(--spot-green); border-bottom: 2px solid var(--spot-green); transform: rotate(45deg); }
+.map-spot-popup-card::after { content: ""; position: absolute; left: calc(50% - var(--shift, 0px)); bottom: -8px; width: 12px; height: 12px; margin-left: -6px; background: var(--spot-popup-bg); border-right: 2px solid var(--spot-green); border-bottom: 2px solid var(--spot-green); transform: rotate(45deg); }
+.plan-title { margin: 0 0 6px; font-size: 13px; color: var(--spot-green); }
+.plan-row { display: grid; grid-template-columns: 34px 46px 84px auto; align-items: center; gap: 6px; padding: 4px 0; border-top: 1px solid oklch(1 0 0 / .14); font-size: 12px; text-align: left; }
+.plan-row[data-testid="water-plan"] { grid-template-columns: 46px 84px auto; }
+.plan-tokens { display: inline-flex; align-items: center; gap: 3px; font-size: 14px; }
+.plan-tokens img { width: 15px; height: 15px; }
+.plan-price { display: inline-flex; align-items: center; gap: 4px; color: var(--plan-gold); }
+.plan-coin { flex: none; width: 11px; height: 11px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, oklch(.95 .12 95), var(--plan-gold) 60%, oklch(.6 .14 70)); }
+.plan-buy { min-width: 54px; padding: 6px 10px; font-variant-numeric: tabular-nums; border-radius: 8px; border: 1px solid var(--spot-green-deep); background: var(--spot-green); color: oklch(.2 .06 150); font-size: 12px; font-weight: 800; cursor: pointer; }
+.plan-buy:active:not(:disabled) { transform: translateY(1px); }
+.plan-buy:disabled { opacity: .45; cursor: default; }
+.plan-actions { display: flex; gap: 8px; padding-top: 6px; border-top: 1px solid oklch(1 0 0 / .14); }
+.plan-actions .plan-buy { flex: 1; }
+.plan-stop { background: var(--plan-stop); border-color: oklch(.4 .15 25); color: oklch(.98 .02 25); }
+.plan-timer { position: absolute; left: 50%; top: 22px; transform-origin: 50% 100%; transform: translateX(-50%) scale(var(--map-inv, 1)); padding: 1px 7px; border-radius: 8px; border: 1.5px solid var(--spot-green); background: var(--spot-popup-bg); color: var(--spot-popup-ink); font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plan-timer[data-running="false"] { border-color: var(--plan-gold); color: var(--plan-gold); }
+.map-spot-popup[data-side="right"] { transform-origin: 0 50%; transform: translate(0, -50%) scale(var(--map-inv, 1)); }
+.map-spot-popup[data-side="right"] .map-spot-popup-card { transform-origin: 0 50%; }
+.map-spot-popup[data-side="right"] .map-spot-popup-card::after { left: -8px; bottom: calc(50% - 6px); margin-left: 0; border-right: 0; border-left: 2px solid var(--spot-green); }
 @keyframes spot-popup-in { from { transform: scale(.4) translateY(10px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .map-spot-pulse, .map-spot-fill, .map-spot-popup-card { animation: none; } }

@@ -1,5 +1,5 @@
 import crate from "@/assets/south-facing-coin-crate.png.asset.json";
-import { COIN_CRATE_PREVIEW_AMOUNT } from "@/game/coin-crate-display";
+import { usePlans } from "@/game/plans";
 import { CRATE_BOX, CRATE_DEPTH } from "@/game/sim/obstacles";
 
 // Native-pixel placement: the crate in the clearing's far-left corner.
@@ -13,7 +13,8 @@ const { x: X, y: Y, w: W, h: H } = CRATE_BOX;
 const AMOUNT_TOP = 12, AMOUNT_H = 34;
 
 export function CoinCrate() {
-  const balance = COIN_CRATE_PREVIEW_AMOUNT;
+  // The crate's coins pay for plans at the green spots.
+  const balance = usePlans().coins;
   return (
     <div className="pointer-events-none absolute" style={{ left: X, top: Y, width: W, height: H, zIndex: Math.round(CRATE_DEPTH) }} data-testid="coin-crate">
       <img src={crate.url} alt="South-facing old wooden crate full of gold coins" width={W} height={H} draggable={false} className="coin-crate-image size-full object-contain" />
