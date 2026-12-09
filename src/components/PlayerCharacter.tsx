@@ -10,6 +10,7 @@ import { createPlayer, keyboardInput, loadPlayerPosition, savePlayerPosition, st
 import { stepMiner } from '@/game/sim/miner';
 import { stepKeeper } from '@/game/sim/keeper';
 import type { MiningRuntime } from '@/game/sim/mining-runtime';
+import { spotAt, type SpotId } from '@/game/sim/spots';
 
 type Props = {
   input: RefObject<MoveInput>;
@@ -17,6 +18,8 @@ type Props = {
   runtime: RefObject<MiningRuntime>;
   onMiningChange: (on: boolean) => void;
   onWaterChange: (on: boolean) => void;
+  /** Told whenever the character steps onto or off a green standing spot. */
+  onSpotChange?: ((spot: SpotId | null) => void) | undefined;
   disabled?: boolean | undefined;
 };
 
@@ -32,7 +35,7 @@ const OUTFIT: Record<string, string> = { Shirt: '#287f7b', Pants: '#b3a079', Hai
 
 type HeroProps = Props & { wrapper: RefObject<HTMLDivElement | null> };
 
-function Hero({ input, follow, wrapper, runtime, onMiningChange, onWaterChange, disabled }: HeroProps) {
+function Hero({ input, follow, wrapper, runtime, onMiningChange, onWaterChange, onSpotChange, disabled }: HeroProps) {
   const root = useRef<Group>(null);
   const { scene, animations } = useGLTF(heroModel.url);
   const model = useMemo(() => SkeletonUtils.clone(scene), [scene]);
@@ -42,6 +45,7 @@ function Hero({ input, follow, wrapper, runtime, onMiningChange, onWaterChange, 
   const active = useRef<AnimationAction | null>(null);
   const lastSaved = useRef<{ x: number; y: number } | null>(null);
   const saveDelay = useRef(0);
+  const spot = useRef<SpotId | null>(null);
 
   useLayoutEffect(() => {
     // The GLB opens on an asymmetric Walk frame. Fit custom parts in the neutral
@@ -121,6 +125,8 @@ function Hero({ input, follow, wrapper, runtime, onMiningChange, onWaterChange, 
     const pumped = stepKeeper(runtime.current.keeper, state, runtime.current.waterOn, delta);
     if (pumped !== null) onWaterChange(pumped);
     runtime.current.drawWaterLever?.();
+    const standing = spotAt(state.x, state.y);
+    if (standing !== spot.current) { spot.current = standing; onSpotChange?.(standing); }
     const moving = state.speed > 1;
     const next = actions[moving ? 'Walk' : 'Idle'];
     if (next && next !== active.current) {
@@ -160,7 +166,7 @@ function Hero({ input, follow, wrapper, runtime, onMiningChange, onWaterChange, 
 
 useGLTF.preload(heroModel.url);
 
-export function PlayerCharacter({ input, follow, runtime, onMiningChange, onWaterChange, disabled }: Props) {
+export function PlayerCharacter({ input, follow, runtime, onMiningChange, onWaterChange, onSpotChange, disabled }: Props) {
   const wrapper = useRef<HTMLDivElement>(null);
   const start = createPlayer();
   useLayoutEffect(() => {
@@ -207,7 +213,7 @@ export function PlayerCharacter({ input, follow, runtime, onMiningChange, onWate
           <shadowMaterial transparent opacity={.28} />
         </mesh>
         <Suspense fallback={null}>
-          <Hero disabled={disabled} input={input} follow={follow} wrapper={wrapper} runtime={runtime} onMiningChange={onMiningChange} onWaterChange={onWaterChange} />
+          <Hero disabled={disabled} input={input} follow={follow} wrapper={wrapper} runtime={runtime} onMiningChange={onMiningChange} onWaterChange={onWaterChange} onSpotChange={onSpotChange} />
         </Suspense>
       </Canvas>
     </div>

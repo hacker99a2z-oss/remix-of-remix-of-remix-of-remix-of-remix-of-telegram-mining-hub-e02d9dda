@@ -16,6 +16,8 @@ import { EnclosureFence3D } from "@/components/EnclosureFence3D";
 import { CoinCrate } from "@/components/CoinCrate";
 import { ComeHereSign } from "@/components/ComeHereSign";
 import { EntrySign } from "@/components/EntrySign";
+import { MapSpots } from "@/components/MapSpots";
+import type { SpotId } from "@/game/sim/spots";
 import { RaceStart } from "@/components/RaceStart";
 import { F1Car } from "@/components/F1Car";
 import { DriveView3D } from "@/components/DriveView3D";
@@ -59,6 +61,8 @@ export function GameMap() {
     if (!drivingRef.current) { const c = carRef.current; const api = zoomRef.current; if (api) { const v = viewRef.current!; void api.setTransform(v.clientWidth / 2 - c.x, v.clientHeight / 2 - c.y, api.state.scale, 0); } } playerInput.current = { x: 0, y: 0 }; pedal.current = 0; setDriving(drivingRef.current); };
   const [miningOn, setMiningOn] = useState(false);
   const changeMining = useCallback((on: boolean) => { runtime.current.on = on; setMiningOn(on); }, []);
+  // The green road spot the character is standing on; its popup shows only then.
+  const [spot, setSpot] = useState<SpotId | null>(null);
   const [waterOn, setWaterOn] = useState(false);
   const changeWater = useCallback((on: boolean) => { runtime.current.waterOn = on; setWaterOn(on); }, []);
 
@@ -148,12 +152,13 @@ export function GameMap() {
         <CoinCrate />
         <ComeHereSign />
         <EntrySign />
+        <MapSpots active={driving ? null : spot} />
         <RaceStart />
         <F1Car input={carInput} active={drivingRef} follow={followRef} carRef={carRef} />
         <MachineDrumLever on={miningOn} onChange={changeMining} miner={runtime} />
         <MiningCoins on={miningOn} />
         <WaterPumpControl on={waterOn} onChange={changeWater} runtime={runtime} />
-        <PlayerCharacter disabled={driving} input={driving ? idleInput : playerInput} follow={followRef} runtime={runtime} onMiningChange={changeMining} onWaterChange={changeWater} />
+        <PlayerCharacter disabled={driving} input={driving ? idleInput : playerInput} follow={followRef} runtime={runtime} onMiningChange={changeMining} onWaterChange={changeWater} onSpotChange={setSpot} />
         <MiningAttendant runtime={runtime} />
         <WaterKeeper runtime={runtime} />
       </div>

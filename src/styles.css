@@ -407,3 +407,28 @@
 @keyframes machine-smoke{0%{transform:translate(0,0) scale(var(--puff-start,.4));opacity:0}12%{opacity:var(--puff-opacity,.9)}
   60%{opacity:var(--puff-mid,.55)}100%{transform:translate(var(--dx,-10px),-90px) scale(var(--puff-end,3.2));opacity:0}}
 @media (prefers-reduced-motion: reduce){.machine-smoke{animation-duration:6s}}
+
+/* Green standing spots on the road and the popup above the one in use. */
+:root, .dark {
+  --spot-green: oklch(.82 .24 142);
+  --spot-green-deep: oklch(.5 .17 145);
+  --spot-glow: oklch(.88 .22 140 / .55);
+  --spot-popup-bg: oklch(.24 .05 150 / .94);
+  --spot-popup-ink: oklch(.98 .03 120);
+}
+.map-spot { z-index: 1; }
+.map-spot ellipse { transform-box: fill-box; transform-origin: center; }
+.map-spot-fill { fill: var(--spot-glow); opacity: .45; animation: spot-breathe 1.8s ease-in-out infinite alternate; }
+.map-spot-ring { fill: none; stroke: var(--spot-green); stroke-width: 3.5; filter: drop-shadow(0 0 3px var(--spot-green)) drop-shadow(0 1px 0 var(--spot-green-deep)); }
+.map-spot-core { fill: var(--spot-green); opacity: .5; }
+.map-spot-pulse { fill: none; stroke: var(--spot-green); stroke-width: 2.5; opacity: 0; animation: spot-pulse 1.8s ease-out infinite; }
+.map-spot-pulse-late { animation-delay: .9s; }
+.map-spot[data-active="true"] .map-spot-fill { opacity: .85; animation: none; }
+.map-spot[data-active="true"] .map-spot-ring { stroke-width: 4.5; }
+@keyframes spot-pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(1.55); opacity: 0; } }
+@keyframes spot-breathe { from { opacity: .25; } to { opacity: .6; } }
+.map-spot-popup { z-index: 3000; transform: translate(-50%, -100%); }
+.map-spot-popup-card { position: relative; min-width: 96px; padding: 8px 14px; border-radius: 12px; border: 2px solid var(--spot-green); background: var(--spot-popup-bg); color: var(--spot-popup-ink); font-size: 14px; font-weight: 800; text-align: center; white-space: nowrap; box-shadow: 0 6px 14px var(--worker-shadow), 0 0 10px var(--spot-glow); transform-origin: 50% 100%; animation: spot-popup-in .22s cubic-bezier(.2, 1.4, .4, 1) both; }
+.map-spot-popup-card::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 12px; height: 12px; margin-left: -6px; background: var(--spot-popup-bg); border-right: 2px solid var(--spot-green); border-bottom: 2px solid var(--spot-green); transform: rotate(45deg); }
+@keyframes spot-popup-in { from { transform: scale(.4) translateY(10px); opacity: 0; } to { transform: scale(1) translateY(0); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .map-spot-pulse, .map-spot-fill, .map-spot-popup-card { animation: none; } }
