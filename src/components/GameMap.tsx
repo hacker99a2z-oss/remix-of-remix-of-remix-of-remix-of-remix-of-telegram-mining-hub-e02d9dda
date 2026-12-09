@@ -15,6 +15,7 @@ import type { MoveInput } from "@/game/sim/player";
 import { EnclosureFence3D } from "@/components/EnclosureFence3D";
 import { CoinCrate } from "@/components/CoinCrate";
 import { ComeHereSign } from "@/components/ComeHereSign";
+import { EntrySign } from "@/components/EntrySign";
 import { RaceStart } from "@/components/RaceStart";
 import { F1Car } from "@/components/F1Car";
 import { DriveView3D } from "@/components/DriveView3D";
@@ -146,6 +147,7 @@ export function GameMap() {
         <EnclosureFence3D />
         <CoinCrate />
         <ComeHereSign />
+        <EntrySign />
         <RaceStart />
         <F1Car input={carInput} active={drivingRef} follow={followRef} carRef={carRef} />
         <MachineDrumLever on={miningOn} onChange={changeMining} miner={runtime} />
