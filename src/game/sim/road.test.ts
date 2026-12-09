@@ -27,7 +27,8 @@ describe('map dirt-road boundaries', () => {
     expect(isOnRoad(370, 1278)).toBe(false);
   });
   it('reaches the lower rail along its full diagonal instead of stopping early', () => {
-    for (const [x, edge] of [[100, 1150], [220, 1204], [300, 1240]]) {
+    // Samples start right of the Come here board, which now stands in the left corner.
+    for (const [x, edge] of [[140, 1168], [220, 1204], [300, 1240]]) {
       if (x === undefined || edge === undefined) throw new Error('Missing fence sample');
       const stopped = moveOnRoad({ x, y: 1100 }, 0, 220);
       expect(stopped.y).toBeGreaterThan(edge - 2);
@@ -105,5 +106,27 @@ describe('map dirt-road boundaries', () => {
   it('starts the controllable character on dirt', () => {
     const player = createPlayer();
     expect(isOnRoad(player.x, player.y)).toBe(true);
+  });
+  it('stops at the coin crate from every side instead of walking into it', () => {
+    expect(isOnRoad(130, 1000)).toBe(false);
+    const fromRight = moveOnRoad({ x: 300, y: 1000 }, -250, 0);
+    expect(fromRight.x).toBeGreaterThan(205);
+    const fromBelow = moveOnRoad({ x: 130, y: 1070 }, 0, -150);
+    expect(fromBelow.y).toBeGreaterThan(1035);
+    const behind = moveOnRoad({ x: 250, y: 975 }, -200, 0);
+    expect(behind.x).toBeGreaterThan(205);
+  });
+  it('stops at the Come here board and cannot get behind it', () => {
+    expect(isOnRoad(95, 1112)).toBe(false);
+    expect(isOnRoad(60, 1100)).toBe(false);
+    const fromRight = moveOnRoad({ x: 250, y: 1112 }, -230, 0);
+    expect(fromRight.x).toBeGreaterThan(100);
+    const fromAbove = moveOnRoad({ x: 80, y: 1050 }, 0, 120);
+    expect(fromAbove.y).toBeLessThan(1080);
+  });
+  it('keeps the rest of the pen open around the crate and the board', () => {
+    const between = moveOnRoad({ x: 250, y: 1060 }, -150, 0);
+    expect(between.x).toBeCloseTo(100, 2);
+    for (const [x, y] of [[250, 1000], [200, 1100], [300, 1150]]) expect(isOnRoad(x ?? 0, y ?? 0)).toBe(true);
   });
 });

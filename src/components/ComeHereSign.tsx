@@ -1,11 +1,13 @@
+import { SIGN_BOX, SIGN_DEPTH } from "@/game/sim/obstacles";
+
 // Native-pixel placement: the owner's marked grass spot below the crate, inside the pen's left fence.
 // Match the marked steep diagonal rectangle: left end forward, right end back.
 // The board and its lettering share one rotation; short vertical posts sit behind it.
-const X = 31, Y = 1035, W = 96, H = 108;
+const { x: X, y: Y, w: W, h: H } = SIGN_BOX;
 
 export function ComeHereSign() {
   return (
-    <div className="pointer-events-none absolute" style={{ left: X, top: Y, width: W, height: H, zIndex: Y + H }} data-testid="come-here-sign">
+    <div className="pointer-events-none absolute" style={{ left: X, top: Y, width: W, height: H, zIndex: Math.round(SIGN_DEPTH) }} data-testid="come-here-sign">
       <svg viewBox="0 0 100 112" className="size-full drop-shadow-md" aria-label="Come here sign">
         {/* short posts: left one in front of the right one */}
         <rect x="46" y="84" width="6" height="21" rx="1" fill="var(--wood-edge)" />

@@ -1,5 +1,6 @@
 import rows from './road-mask.json';
 import clearingRows from './clearing-mask.json';
+import { isBlocked, OBSTACLE_ROWS } from './obstacles';
 
 // Native-pixel clearing interior joins the road only through the eastern fence gap.
 const walkableRows = rows.map((spans, y) => {
@@ -13,8 +14,25 @@ const walkableRows = rows.map((spans, y) => {
       ? [edge + 8, right]
       : [left, right],
   );
-  return [...road, ...clearing];
+  return [...road, ...carve(clearing, y)];
 });
+
+// Cuts the crate and the sign out of a row, pixel by pixel, leaving ordinary spans.
+function carve(spans: number[][], y: number): number[][] {
+  if (y < OBSTACLE_ROWS.first || y > OBSTACLE_ROWS.last) return spans;
+  const out: number[][] = [];
+  for (const [left, right] of spans) {
+    if (left === undefined || right === undefined) continue;
+    let start: number | null = null;
+    for (let x = left; x <= right; x++) {
+      const open = !isBlocked(x, y);
+      if (open && start === null) start = x;
+      if (!open && start !== null) { out.push([start, x - 1]); start = null; }
+    }
+    if (start !== null) out.push([start, right]);
+  }
+  return out;
+}
 
 type Point = { x: number; y: number };
 // Native 941 × 1671 map pixels, traced from the dirt, not a centreline.
