@@ -238,6 +238,8 @@
   --wood-edge: oklch(.43 .09 65);
   --wood-light: oklch(.86 .12 85);
   --wood-grain: oklch(.59 .1 68);
+  --sign-text: oklch(.95 .19 100);
+  --sign-text-outline: oklch(.22 .05 60);
   --water-bright: oklch(.81 .12 218);
   --water-deep: oklch(.57 .14 240);
   --water-foam: oklch(.96 .035 210);

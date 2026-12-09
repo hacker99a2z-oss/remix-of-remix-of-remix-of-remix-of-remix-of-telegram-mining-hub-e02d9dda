@@ -1,7 +1,7 @@
 // Native-pixel placement: the owner's marked grass spot below the crate, inside the pen's left fence.
 // Match the marked steep diagonal rectangle: left end forward, right end back.
 // The board and its lettering share one rotation; short vertical posts sit behind it.
-const X = 72, Y = 1031, W = 96, H = 108;
+const X = 31, Y = 1035, W = 96, H = 108;
 
 export function ComeHereSign() {
   return (
@@ -12,9 +12,9 @@ export function ComeHereSign() {
         <rect x="80" y="36" width="6" height="19" rx="1" fill="var(--wood-edge)" />
         {/* Lettering stays inside the same diagonal face as the owner's outline. */}
         <g transform="rotate(-55 50 49)">
-          <rect x="6" y="28" width="88" height="42" rx="2" fill="var(--wood-grain)" stroke="var(--wood-edge)" strokeWidth="3" />
+          <rect x="6" y="28" width="88" height="42" rx="2" fill="var(--wood-edge)" stroke="var(--sign-text-outline)" strokeWidth="3" />
           <line x1="10" y1="35" x2="90" y2="35" stroke="var(--wood-face)" strokeWidth="1.5" />
-          <text x="50" y="55" textAnchor="middle" fontSize="15" fontWeight="900" textLength="73" lengthAdjust="spacingAndGlyphs" fill="var(--wood-light)" stroke="var(--wood-edge)" strokeWidth="0.8" paintOrder="stroke">Come here</text>
+          <text x="50" y="55" textAnchor="middle" fontSize="15" fontWeight="900" textLength="73" lengthAdjust="spacingAndGlyphs" fill="var(--sign-text)" stroke="var(--sign-text-outline)" strokeWidth="2.6" strokeLinejoin="round" paintOrder="stroke">Come here</text>
         </g>
       </svg>
     </div>
