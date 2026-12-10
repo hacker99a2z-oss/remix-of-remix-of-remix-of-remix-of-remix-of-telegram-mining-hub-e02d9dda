@@ -41,4 +41,4 @@
 - [ ] Save crate coins and bought plans to the player's record instead of this device — waits on the owner saying how crate coins are earned.
 - [ ] Decide what the water boost changes in mining (it only runs the pump and its timer for now) — waits on the owner.
 
-- [ ] Player character swap: knight hero shown to the user (hero-knight.png); put it in the game only after they approve it.
+- [ ] Player character swap: knight rejected; four casual-clothes characters shown (casual-characters.png); put it in the game only after they approve it.
